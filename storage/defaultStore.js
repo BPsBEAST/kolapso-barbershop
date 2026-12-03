@@ -1,58 +1,7 @@
 const { FIXED_REMINDER_HOURS } = require('../config');
-
 function defaultStore() {
-  return {
-    metadata: {
-      businessName: 'Negócio sem nome',
-      businessType: 'geral'
-    },
-    subscribers: [],
-    config: {
-      slotMinutes: 30,
-      openTime: '09:00',
-      closeTime: '18:00',
-      openWeekdays: [1, 2, 3, 4, 5],
-      weeklySchedule: [
-        { weekday: 0, enabled: false, openTime: '09:00', closeTime: '18:00' },
-        { weekday: 1, enabled: true, openTime: '09:00', closeTime: '18:00' },
-        { weekday: 2, enabled: true, openTime: '09:00', closeTime: '18:00' },
-        { weekday: 3, enabled: true, openTime: '09:00', closeTime: '18:00' },
-        { weekday: 4, enabled: true, openTime: '09:00', closeTime: '18:00' },
-        { weekday: 5, enabled: true, openTime: '09:00', closeTime: '18:00' },
-        { weekday: 6, enabled: false, openTime: '09:00', closeTime: '18:00' }
-      ],
-      closedDates: [],
-      breakPeriods: [],
-      barbers: [
-        {
-          id: 'barbeiro-1',
-          name: 'Barbeiro principal',
-          photo: '',
-          photoPublicId: '',
-          weeklySchedule: [
-            { weekday: 0, enabled: false, openTime: '09:00', closeTime: '18:00' },
-            { weekday: 1, enabled: true, openTime: '09:00', closeTime: '18:00' },
-            { weekday: 2, enabled: true, openTime: '09:00', closeTime: '18:00' },
-            { weekday: 3, enabled: true, openTime: '09:00', closeTime: '18:00' },
-            { weekday: 4, enabled: true, openTime: '09:00', closeTime: '18:00' },
-            { weekday: 5, enabled: true, openTime: '09:00', closeTime: '18:00' },
-            { weekday: 6, enabled: false, openTime: '09:00', closeTime: '18:00' }
-          ],
-          breakPeriods: []
-        }
-      ],
-      services: [
-        {
-          id: 'corte',
-          name: 'Corte de cabelo',
-          price: 12,
-          durationMinutes: 30
-        }
-      ],
-      reminderHours: FIXED_REMINDER_HOURS
-    },
-    bookingRequests: []
-  };
+  const weeklySchedule=Array.from({length:7},(_,weekday)=>({weekday,enabled:weekday>=2,openTime:'10:00',closeTime:'19:30'}));
+  const breakPeriods=[{start:'13:00',end:'14:00'}];
+  return {metadata:{businessName:'Kolapso Barbershop',businessType:'barbearia'},subscribers:[],config:{slotMinutes:15,openTime:'10:00',closeTime:'19:30',openWeekdays:[2,3,4,5,6],weeklySchedule,closedDates:[],breakPeriods,barbers:[{id:'rui',name:'Rui Silva',photo:'',photoPublicId:'',weeklySchedule:weeklySchedule.map(d=>({...d})),breakPeriods:breakPeriods.map(b=>({...b}))}],services:[{id:'corte',name:'Corte',price:13,durationMinutes:30},{id:'corte-barba',name:'Corte + Barba',price:18,durationMinutes:45},{id:'corte-contornos',name:'Corte + Contornos',price:15,durationMinutes:30},{id:'crianca',name:'Criança',price:12,durationMinutes:30}],reminderHours:FIXED_REMINDER_HOURS},bookingRequests:[]};
 }
-
-module.exports = { defaultStore };
+module.exports={defaultStore};

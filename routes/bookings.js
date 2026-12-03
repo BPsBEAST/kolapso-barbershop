@@ -6,11 +6,13 @@ const { loadStore } = require('../storage/store');
 const { sanitizePhoneForVerification, generateBookingVerificationCode } = require('../utils/phone');
 const { formatDateTimeForBusinessTimezone } = require('../utils/datetime');
 const { verifyTurnstileToken } = require('../services/turnstile');
-const { sendWhatsAppSafely } = require('../services/whatsapp');
-const { sendEmailSafely, normalizeEmailRecipient } = require('../services/email');
+const { sendWhatsAppMessage } = require('../services/whatsapp');
+const { sendEmailMessage, normalizeEmailRecipient } = require('../services/email');
 const { createApprovedBooking } = require('../services/bookings');
 
 const router = express.Router();
+const { bookingEnabled }=require('../services/readiness');
+router.use(['/booking-verification/send-code','/booking-verification/send-email-code','/booking-requests'],(req,res,next)=>bookingEnabled()?next():res.status(503).json({error:'Marcações online indisponíveis. Contacta a barbearia.'}));
 
 router.post('/booking-verification/send-code', smsRateLimit, async (req, res) => {
   const { phone, turnstileToken } = req.body || {};
@@ -27,7 +29,7 @@ router.post('/booking-verification/send-code', smsRateLimit, async (req, res) =>
   const code = generateBookingVerificationCode();
   await storeVerificationCode(req.businessId, normalizedPhone, code);
 
-  await sendWhatsAppSafely(normalizedPhone, `O teu código de verificação é ${code}. Válido por 10 minutos.`);
+  try { await sendWhatsAppMessage(normalizedPhone, `O teu código de verificação é ${code}. Válido por 10 minutos.`); } catch { return res.status(502).json({error:'Não foi possível enviar o código. Tenta novamente.'}); }
   return res.status(200).json({ message: 'Código de verificação enviado por WhatsApp.' });
 });
 
@@ -47,11 +49,7 @@ router.post('/booking-verification/send-email-code', smsRateLimit, async (req, r
   const code = generateBookingVerificationCode();
   await storeVerificationCode(req.businessId, normalizedEmail, code);
 
-  await sendEmailSafely(
-    normalizedEmail,
-    'Código de verificação da tua marcação',
-    `O teu código de verificação é ${code}. Válido por 10 minutos.`
-  );
+  try { await sendEmailMessage(normalizedEmail,'Código de verificação da tua marcação',`O teu código de verificação é ${code}. Válido por 10 minutos.`); } catch { return res.status(502).json({error:'Não foi possível enviar o código. Tenta novamente.'}); }
   return res.status(200).json({ message: 'Código de verificação enviado por email.' });
 });
 

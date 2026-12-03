@@ -11,15 +11,15 @@ const LEGACY_STORE_PATH = path.join(DATA_DIR, 'store.json');
 const BUSINESSES_DIR = path.join(DATA_DIR, 'businesses');
 const DEFAULT_VISIBILITY_DAYS = 30;
 const BUSINESS_REGISTRY_ID = '__business_registry__';
-const DEFAULT_BUSINESS_SUFFIX = sanitizeBusinessSlug(process.env.DEFAULT_BUSINESS_SUFFIX);
+const DEFAULT_BUSINESS_SUFFIX = sanitizeBusinessSlug(process.env.DEFAULT_BUSINESS_SUFFIX || "kolapso");
 const DEFAULT_BUSINESS_ID = `1-${DEFAULT_BUSINESS_SUFFIX}`;
 const SUPABASE_TABLE = process.env.SUPABASE_TABLE || 'business_stores';
 const STORAGE_MODE = String(process.env.STORAGE_MODE || 'auto').trim().toLowerCase();
 const FIXED_REMINDER_HOURS = 24;
 const BUSINESS_TIMEZONE = String(process.env.BUSINESS_TIMEZONE || 'Europe/Lisbon').trim() || 'Europe/Lisbon';
 const CLOUDINARY_BARBER_TRANSFORMATION = 'f_auto,q_auto,w_400,h_400,c_fill,g_face';
-const CLOUDINARY_CLEANUP_ENABLED = String(process.env.CLOUDINARY_CLEANUP_ENABLED || 'true').trim().toLowerCase() !== 'false';
-const CLOUDINARY_CLEANUP_SCOPE = String(process.env.CLOUDINARY_CLEANUP_SCOPE || 'global').trim().toLowerCase() === 'business' ? 'business' : 'global';
+const CLOUDINARY_CLEANUP_ENABLED = String(process.env.CLOUDINARY_CLEANUP_ENABLED || 'false').trim().toLowerCase() !== 'false';
+const CLOUDINARY_CLEANUP_SCOPE = String(process.env.CLOUDINARY_CLEANUP_SCOPE || 'business').trim().toLowerCase() === 'business' ? 'business' : 'global';
 const CLOUDINARY_CLEANUP_DRY_RUN = String(process.env.CLOUDINARY_CLEANUP_DRY_RUN || 'false').trim().toLowerCase() !== 'false';
 const CLOUDINARY_CLEANUP_INTERVAL_HOURS = Number(process.env.CLOUDINARY_CLEANUP_INTERVAL_HOURS || 1);
 const CLOUDINARY_CLEANUP_INTERVAL_MS = Number.isFinite(CLOUDINARY_CLEANUP_INTERVAL_HOURS) && CLOUDINARY_CLEANUP_INTERVAL_HOURS > 0
