@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<!-- Site A · Carvão, areia e azul elétrico: mesma estrutura e ids da página original; as cores e letras vêm de booking-theme.css. -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Marcar horário: Kolapso Barbershop, barbearia em Penafiel</title>
+  <meta name="description" content="Marca corte ou barba na Kolapso Barbershop: escolhe o barbeiro, o dia e a hora, e confirma com um código por WhatsApp." />
+  <meta name="theme-color" content="#1C1C1E" />
+  <link rel="icon" href="/assets/kolapso.svg" type="image/png" />
+  <link rel="stylesheet" href="/vendor/intl-tel-input/css/intlTelInput.min.css" />
+  <link rel="stylesheet" href="/assets/app-ui.css" />
+  <link rel="stylesheet" href="booking-theme.css" />
+</head>
+<body class="theme-a">
+  <a class="skip-link" href="#marcacao">Saltar para a marcação</a>
+
+  <header class="app-bar">
+    <div class="wrap">
+      <a href="./" class="brand" data-keep-query>
+        <img src="/assets/kolapso.svg" alt="" width="40" height="40" />
+        <span>Kolapso Barbershop</span>
+      </a>
+      <a href="./" class="link" data-keep-query>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        Voltar ao site
+      </a>
+    </div>
+  </header>
+
+  <main class="booking-main" id="marcacao">
+    <div class="wrap booking-grid">
+      <div class="booking-flow">
+        <div class="booking-head">
+          <h1>Marcar horário na Kolapso Barbershop</h1>
+          <p class="lead">Escolhe o serviço, o barbeiro, o dia e a hora. Confirmas com um código de 6 dígitos que recebes por WhatsApp.</p>
+        </div>
+
+        <div class="booking-steps">
+          <section class="booking-step" id="step-service" aria-labelledby="t-service">
+            <h2 class="step-title" id="t-service"><span class="step-n">1</span>Serviço</h2>
+            <label for="service-picker">Serviço que queres marcar</label>
+            <select id="service-picker"></select>
+            <p id="service-details" class="help"></p>
+          </section>
+
+          <section class="booking-step" id="step-barber" aria-labelledby="t-barber" hidden>
+            <h2 class="step-title" id="t-barber"><span class="step-n">2</span>Barbeiro</h2>
+            <div id="barber-selection" hidden>
+              <div id="barber-picker-wrap">
+                <label for="barber-picker">Quem te atende</label>
+                <select id="barber-picker"></select>
+                <p id="barber-details" class="help" hidden></p>
+              </div>
+
+              <div id="barber-profile" class="barber-profile" hidden>
+                <img id="barber-profile-photo" class="barber-profile-photo" alt="Foto do barbeiro escolhido" />
+                <p id="barber-profile-name" class="barber-profile-name"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="booking-step" id="step-day" aria-labelledby="t-day" hidden>
+            <h2 class="step-title" id="t-day"><span class="step-n">3</span>Dia</h2>
+            <label for="day-picker" class="native-label">Dia da marcação</label>
+            <input id="day-picker" type="date" class="native-day-input" />
+            <div id="day-calendar" class="day-calendar" aria-label="Calendário com os dias que têm horários livres"></div>
+            <p id="selected-day-label" class="selected-day-label">Nenhum dia escolhido</p>
+          </section>
+
+          <section class="booking-step" id="step-slot" aria-labelledby="t-slot" hidden>
+            <h2 class="step-title" id="t-slot"><span class="step-n">4</span>Hora</h2>
+            <div id="slots"></div>
+          </section>
+
+          <section class="booking-step" id="step-form" aria-labelledby="t-form" hidden>
+            <h2 class="step-title" id="t-form"><span class="step-n">5</span>Os teus dados</h2>
+            <form id="booking-form">
+              <div class="field">
+                <label for="selected-slot">Horário escolhido</label>
+                <input id="selected-slot" name="selected-slot" readonly placeholder="Escolhe uma hora acima" required />
+              </div>
+
+              <div class="field">
+                <label for="name">Nome</label>
+                <input id="name" name="name" autocomplete="name" required />
+              </div>
+
+              <div class="row">
+                <div>
+                  <label for="phone">Telefone</label>
+                  <input id="phone" name="phone" type="tel" autocomplete="tel" required />
+                </div>
+                <div>
+                  <label for="email">E-mail (opcional)</label>
+                  <input id="email" name="email" type="email" autocomplete="email" />
+                </div>
+              </div>
+
+              <div id="turnstile-widget" class="turnstile-widget"></div>
+
+              <div class="field verification-step">
+                <button type="button" id="send-verification-code" class="btn-code" data-verification-channel="whatsapp">Pedir código por WhatsApp</button>
+                <p class="form-note">O código chega ao telefone que escreveste e vale 10 minutos.</p>
+              </div>
+
+              <div class="field">
+                <label for="verification-code">Código de verificação</label>
+                <input id="verification-code" name="verificationCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required />
+              </div>
+
+              <label for="accept-terms" class="terms-checkbox">
+                <input id="accept-terms" name="acceptTerms" type="checkbox" required />
+                <span>
+                  Aceito os
+                  <button type="button" class="terms-link-button" id="open-terms-popup">termos e condições</button>
+                </span>
+              </label>
+
+              <div class="form-actions">
+                <button type="submit">Confirmar marcação</button>
+              </div>
+            </form>
+            <p id="status" class="status" role="status"></p>
+          </section>
+        </div>
+      </div>
+
+      <aside class="booking-aside" aria-labelledby="t-visit">
+        <div class="visit-panel">
+          <h2 id="t-visit">Antes de vires</h2>
+
+          <span class="t-label">Morada</span>
+          <address data-assumed>R. Abílio Miranda 175, Lj A<br />4560-501 Penafiel</address>
+
+          <span class="t-label">Horário</span>
+          <dl class="hours" data-assumed>
+            <dt>Terça a sábado</dt><dd>10h–13h / 14h–19h30</dd><dt>Domingo e segunda</dt><dd>Fechado</dd>
+          </dl>
+
+          <span class="t-label">Regras da casa</span>
+          <ul class="rules">
+            <li>Contacta a barbearia para alterações.</li>
+            <li>Em caso de atraso, contacta a barbearia.</li>
+            <li>A marcação fica garantida assim que a confirmares aqui.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="wrap">
+      <span>© 2026 Kolapso Barbershop</span>
+      <a href="./" class="link" data-keep-query>Voltar ao site</a>
+    </div>
+  </footer>
+
+  <div id="terms-modal" class="booking-modal hidden" aria-hidden="true">
+    <button type="button" class="booking-modal-backdrop" data-close-terms aria-label="Fechar termos e condições"></button>
+    <section class="booking-modal-panel terms-modal-panel" role="dialog" aria-modal="true" aria-labelledby="terms-title">
+      <button type="button" class="booking-modal-close" data-close-terms aria-label="Fechar">×</button>
+      <section class="terms-box" aria-labelledby="terms-title">
+        <h3 id="terms-title">Termos e condições</h3>
+        <p>
+          Ao confirmar a marcação, confirmas que os dados que deste são verdadeiros e autorizas o seu uso
+          para gerir a tua reserva e contactar-te sobre o serviço.
+        </p>
+        <ul>
+          <li>A marcação só fica garantida depois de confirmada no sistema.</li>
+          <li>Contacta a barbearia para alterações ou cancelamentos.</li>
+          <li>Em caso de atraso, contacta a barbearia.</li>
+          <li>Os teus dados são usados apenas para comunicação relacionada com marcações.</li>
+        </ul>
+      </section>
+    </section>
+  </div>
+
+  <script>
+    // Mantém o ?business_id nos links de volta ao site (multi-negócio).
+    if (window.location.search) {
+      document.querySelectorAll('[data-keep-query]').forEach((a) => { a.href = './' + window.location.search; });
+    }
+  </script>
+  <script src="/client-config.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="/vendor/intl-tel-input/js/intlTelInputWithUtils.min.js"></script>
+  <script src="/phone-input.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

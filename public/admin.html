@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<!-- Site A · Carvão, areia e azul elétrico: mesma estrutura e ids da página original; as cores e letras vêm de booking-theme.css. -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Painel admin: Kolapso Barbershop</title>
+  <meta name="description" content="Painel da Kolapso Barbershop para gerir marcações, barbeiros, serviços e horário." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#1C1C1E" />
+  <link rel="icon" href="/assets/kolapso.svg" type="image/png" />
+  <link rel="stylesheet" href="/vendor/intl-tel-input/css/intlTelInput.min.css" />
+  <link rel="stylesheet" href="/assets/app-ui.css" />
+  <link rel="stylesheet" href="booking-theme.css" />
+</head>
+<body class="admin-page theme-a">
+  <a class="skip-link" href="#painel">Saltar para o painel</a>
+
+  <header class="app-bar">
+    <div class="wrap">
+      <a href="./" class="brand" data-keep-query>
+        <img src="/assets/kolapso.svg" alt="" width="40" height="40" />
+        <span>Kolapso Barbershop</span>
+      </a>
+      <a href="./" class="link" data-keep-query>Ver o site</a>
+    </div>
+  </header>
+
+  <main class="admin-main" id="painel">
+    <div class="wrap">
+      <div class="admin-head">
+        <h1>Painel da barbearia</h1>
+        <p class="lead">Marcações do dia, marcações feitas por ti, barbeiros, serviços e horário.</p>
+      </div>
+
+      <section class="auth-card" id="auth-card" aria-labelledby="t-auth">
+        <h2 id="t-auth">Entrar</h2>
+        <label for="password">Password de admin</label>
+        <input id="password" type="password" autocomplete="current-password" />
+        <div class="auth-actions">
+          <button id="load-dashboard" type="button">Entrar no painel</button>
+          <button id="logout-admin" type="button" class="secondary" hidden>Terminar sessão</button>
+        </div>
+        <p id="auth-status" class="status" role="status"></p>
+      </section>
+
+      <div id="admin-content" hidden>
+        <nav class="admin-tabs" aria-label="Secções do painel">
+          <a href="#marcacoes">Marcações</a>
+          <a href="#nova-marcacao">Nova marcação</a>
+          <a href="#agenda">Agenda e serviços</a>
+        </nav>
+
+        <section class="admin-section" id="marcacoes" aria-labelledby="t-requests">
+          <h2 id="t-requests">Marcações</h2>
+          <p class="section-lead">Escolhe o dia para ver quem vem. Ao eliminar uma marcação, o cliente é avisado.</p>
+          <div class="admin-group requests-filter">
+            <label for="requests-day-filter">Dia</label>
+            <input id="requests-day-filter" type="date" />
+          </div>
+          <div id="requests"></div>
+        </section>
+
+        <section class="admin-section" id="nova-marcacao" aria-labelledby="t-manual">
+          <h2 id="t-manual">Nova marcação</h2>
+          <p class="section-lead">Para quem marca ao balcão ou por telefone. Fica confirmada logo, sem código.</p>
+          <form id="manual-form" class="admin-group">
+            <div class="manual-grid">
+              <div>
+                <div class="field">
+                  <label for="manual-barber">Barbeiro</label>
+                  <select id="manual-barber" name="manual-barber" required></select>
+                </div>
+                <div class="field">
+                  <label for="manual-service">Serviço</label>
+                  <select id="manual-service" name="manual-service" required></select>
+                  <p id="manual-service-details" class="help"></p>
+                </div>
+                <div class="field">
+                  <label for="manual-day" class="native-label">Dia da marcação</label>
+                  <input id="manual-day" type="date" class="native-day-input" />
+                  <span class="t-label-inline">Dia</span>
+                  <div id="manual-day-calendar" class="day-calendar" aria-label="Calendário com os dias livres para a marcação"></div>
+                  <p id="manual-selected-day-label" class="selected-day-label">Nenhum dia escolhido</p>
+                </div>
+              </div>
+              <div>
+                <div class="field">
+                  <span class="t-label-inline">Hora</span>
+                  <div id="manual-slots"></div>
+                </div>
+                <div class="field">
+                  <label for="manual-slot-selected">Horário escolhido</label>
+                  <input id="manual-slot-selected" name="manual-slot-selected" readonly placeholder="Escolhe uma hora acima" required />
+                </div>
+                <div class="field">
+                  <label for="manual-name">Nome do cliente</label>
+                  <input id="manual-name" name="manual-name" autocomplete="off" required />
+                </div>
+                <div class="field">
+                  <label for="manual-phone">Telefone</label>
+                  <input id="manual-phone" name="manual-phone" type="tel" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="manual-email">E-mail (opcional)</label>
+                  <input id="manual-email" name="manual-email" type="email" autocomplete="off" />
+                </div>
+                <div class="save-row">
+                  <button type="submit">Criar marcação</button>
+                </div>
+              </div>
+            </div>
+          </form>
+          <p id="manual-status" class="status" role="status"></p>
+        </section>
+
+        <section class="admin-section" id="agenda" aria-labelledby="t-config">
+          <h2 id="t-config">Agenda e serviços</h2>
+          <p class="section-lead">As alterações só contam depois de carregares em Guardar configuração.</p>
+          <form id="config-form">
+            <div class="admin-group">
+              <div class="list-header">
+                <h3 class="group-title">Barbeiros</h3>
+                <button id="add-barber" type="button" class="icon-button" aria-label="Adicionar barbeiro">+</button>
+              </div>
+              <div id="barbers-list" class="barbers-list"></div>
+              <div class="barber-editor">
+                <div>
+                  <label for="barber-name">Nome do barbeiro escolhido</label>
+                  <input id="barber-name" type="text" />
+                </div>
+                <div>
+                  <label for="barber-photo-upload">Foto</label>
+                  <input id="barber-photo-upload" type="file" accept="image/*" />
+                </div>
+                <img id="barber-photo-preview" class="barber-photo-preview" alt="Foto do barbeiro escolhido" />
+              </div>
+            </div>
+
+            <div class="admin-cols">
+              <div class="admin-group">
+                <div class="list-header"><h3 class="group-title">Horário da semana</h3></div>
+                <div id="weekly-schedule-list" class="weekly-schedule-list"></div>
+              </div>
+
+              <div>
+                <div class="admin-group">
+                  <div class="list-header">
+                    <h3 class="group-title">Pausas diárias</h3>
+                    <button id="add-break" type="button" class="icon-button" aria-label="Adicionar pausa">+</button>
+                  </div>
+                  <div id="breaks-list" class="dynamic-list"></div>
+                  <p class="help">Marca os barbeiros a quem a pausa se aplica; sem nenhum marcado, aplica-se a todos.</p>
+                </div>
+
+                <div class="admin-group">
+                  <div class="list-header">
+                    <h3 class="group-title">Dias fechados</h3>
+                    <button id="add-closure" type="button" class="icon-button" aria-label="Adicionar dia fechado">+</button>
+                  </div>
+                  <div id="closures-list" class="dynamic-list"></div>
+                  <p class="help">Um dia inteiro ou só algumas horas, para todos ou para barbeiros escolhidos.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-group">
+              <div class="list-header">
+                <h3 class="group-title">Serviços</h3>
+                <button id="add-service" type="button" class="icon-button" aria-label="Adicionar serviço">+</button>
+              </div>
+              <p class="help service-legend">Nome, preço em euros e duração em minutos.</p>
+              <div id="services-list" class="dynamic-list"></div>
+            </div>
+
+            <div class="save-row">
+              <button type="submit">Guardar configuração</button>
+            </div>
+          </form>
+          <p id="config-status" class="status" role="status"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    if (window.location.search) {
+      document.querySelectorAll('[data-keep-query]').forEach((a) => { a.href = './' + window.location.search; });
+    }
+  </script>
+  <script src="/client-config.js"></script>
+  <script src="/vendor/intl-tel-input/js/intlTelInputWithUtils.min.js"></script>
+  <script src="/phone-input.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>
