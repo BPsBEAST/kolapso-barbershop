@@ -1,0 +1,37 @@
+name: Refresh Instagram gallery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch authorized Instagram media
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse, pathlib
+          token = os.environ.get('INSTAGRAM_ACCESS_TOKEN')
+          if not token:
+              print('Instagram token not configured; preserving gallery.')
+              raise SystemExit(0)
+          query = urllib.parse.urlencode({'fields':'id,media_type,media_url,thumbnail_url,permalink','limit':12})
+          req = urllib.request.Request('https://graph.instagram.com/me/media?' + query, headers={'Authorization':'Bearer '+token})
+          with urllib.request.urlopen(req, timeout=30) as response:
+              data = json.load(response)['data']
+          media = [p for p in data if p.get('media_url') and p.get('permalink')][:6]
+          if media:
+              for folder in ('','docs','public'):
+                  pathlib.Path(folder,'instagram.json').write_text(json.dumps(media,ensure_ascii=False)+'\n')
+          PY
+      - name: Commit refreshed gallery
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add instagram.json docs/instagram.json public/instagram.json
+          if ! git diff --cached --quiet; then git commit -m "Refresh Instagram gallery"; git push; fi
