@@ -793,6 +793,7 @@ async function loadDashboard({ force = false } = {}) {
     renderManualServiceOptions(data.config.services || []);
     renderManualSlotsForService();
     renderRequests(data.requests);
+    renderKolapsoStats(data.requests || []);
     isConfigDirty = false;
     isManualFormDirty = false;
     authStatusEl.textContent = 'Sessão iniciada.';
@@ -1032,4 +1033,15 @@ const savedPassword = window.localStorage.getItem(ADMIN_PASSWORD_STORAGE_KEY);
 if (savedPassword) {
   passwordEl.value = savedPassword;
   loadDashboard({ force: true });
+}
+
+function renderKolapsoStats(requests){
+  const el=document.getElementById('kolapso-stats');if(!el)return;
+  const future=requests.filter(r=>r.status==='approved'&&new Date(r.slotStart)>=new Date());
+  const total=future.reduce((sum,r)=>sum+(Number(r.servicePrice)||0),0);
+  const clients=new Set(future.map(r=>r.phone||r.email||r.id)).size;
+  const counts=new Map();future.forEach(r=>counts.set(r.serviceName||'Serviço',(counts.get(r.serviceName||'Serviço')||0)+1));
+  const top=[...counts].sort((a,b)=>b[1]-a[1])[0];
+  const metrics=[['Marcações futuras',String(future.length)],['Valor previsto',new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(total)],['Clientes agendados',String(clients)],['Mais reservado',top?top[0]:'—']];
+  el.replaceChildren(...metrics.map(([label,value])=>{const box=document.createElement('div');box.className='kolapso-stat';const s=document.createElement('strong');s.textContent=value;const l=document.createElement('span');l.textContent=label;box.append(s,l);return box}));
 }
